@@ -534,7 +534,7 @@ nav.tabs button{transition:color .2s}
 .journey-stats b,.journey-stats span{display:block}.journey-stats b{font-size:26px;font-variant-numeric:tabular-nums}.journey-stats span{font-size:12px;color:var(--mut)}
 button:focus-visible,input:focus-visible{outline:2px solid #ffb36b;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-#tabs,#tabs button{touch-action:none;-webkit-tap-highlight-color:transparent}#tabs button:active{opacity:.72}main{will-change:auto}</style>
+#tabs,#tabs button{touch-action:none;-webkit-tap-highlight-color:transparent}#tabs button:active{opacity:.72}main{will-change:auto}html{overscroll-behavior-y:none}body{touch-action:pan-y pinch-zoom}main{overflow-x:clip}#tabs button{touch-action:none} </style>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -3358,10 +3358,11 @@ tabsEl.addEventListener("pointerup",e=>{const t=tabTouch;tabTouch=null;if(!t||t.
 tabsEl.addEventListener("pointercancel",()=>{tabTouch=null;});
 tabsEl.addEventListener("click",e=>{if(e.detail!==0&&performance.now()-lastTabTouch<450)return;selectTab(e.target.closest("button[data-view]"));});
 let edge=null,edgeOffset=0,edgeAnim=null;
-function resetEdge(){edge=null;if(edgeAnim)edgeAnim.cancel();if(edgeOffset&&!matchMedia("(prefers-reduced-motion: reduce)").matches){edgeAnim=M.animate([{translate:"0 "+edgeOffset+"px"},{translate:"0 0px"}],{duration:280,easing:"cubic-bezier(.2,.8,.25,1)"});}M.style.translate="";edgeOffset=0;}
-M.addEventListener("touchstart",e=>{if(e.touches.length!==1||SS||$("tm").classList.contains("show")||$("sheetOv").classList.contains("show")||e.target.closest("input,textarea,select,button,.days,.seg,svg")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const t=e.touches[0],root=document.scrollingElement;edge={x:t.clientX,y:t.clientY,top:root.scrollTop<=1,bottom:root.scrollTop+root.clientHeight>=root.scrollHeight-2};if(edgeAnim)edgeAnim.cancel();},{passive:true});
-M.addEventListener("touchmove",e=>{if(!edge||e.touches.length!==1){resetEdge();return;}const t=e.touches[0],dy=t.clientY-edge.y,dx=t.clientX-edge.x;if(Math.abs(dx)>Math.abs(dy)||(!edgeOffset&&Math.abs(dy)<8))return;const root=document.scrollingElement;const outward=(edge.top&&dy>0&&root.scrollTop<=1)||(edge.bottom&&dy<0&&root.scrollTop+root.clientHeight>=root.scrollHeight-2);if(!outward){if(edgeOffset)resetEdge();return;}if(!e.cancelable)return;e.preventDefault();edgeOffset=Math.sign(dy)*64*(1-Math.exp(-Math.abs(dy)/150));M.style.translate="0 "+edgeOffset+"px";},{passive:false});
-M.addEventListener("touchend",resetEdge,{passive:true});M.addEventListener("touchcancel",resetEdge,{passive:true});
+function resetEdge(){edge=null;if(edgeAnim)edgeAnim.cancel();const from=edgeOffset;M.style.translate="";edgeOffset=0;if(from){edgeAnim=M.animate([{translate:"0 "+from+"px"},{translate:"0 "+(-from*.08)+"px"},{translate:"0 0px"}],{duration:330,easing:"ease-out"});}}
+function edgeBounds(){const r=document.scrollingElement;return {top:r.scrollTop<=2,bottom:r.scrollTop+r.clientHeight>=r.scrollHeight-4};}
+document.addEventListener("touchstart",e=>{if(e.touches.length!==1||SS||$("tm").classList.contains("show")||$("sheetOv").classList.contains("show")||!e.target.closest("main,header.top")||e.target.closest("input,textarea,select,.days,.seg"))return;const t=e.touches[0];edge={x:t.clientX,y:t.clientY,last:t.clientY,pull:0};if(edgeAnim)edgeAnim.cancel();},{passive:true,capture:true});
+document.addEventListener("touchmove",e=>{if(!edge||e.touches.length!==1)return;const t=e.touches[0],dy=t.clientY-edge.y,dx=t.clientX-edge.x,step=t.clientY-edge.last;edge.last=t.clientY;if(Math.abs(dx)>Math.abs(dy)&&!edgeOffset)return;const bounds=edgeBounds();if((bounds.top&&step>0)||(bounds.bottom&&step<0)||edgeOffset){if(e.cancelable)e.preventDefault();edge.pull+=step;if((edge.pull>0&&!bounds.top)||(edge.pull<0&&!bounds.bottom))edge.pull=0;edgeOffset=Math.sign(edge.pull)*92*(1-Math.exp(-Math.abs(edge.pull)/105));M.style.translate="0 "+edgeOffset+"px";}},{passive:false,capture:true});
+document.addEventListener("touchend",resetEdge,{passive:true,capture:true});document.addEventListener("touchcancel",resetEdge,{passive:true,capture:true});
 $("sess").addEventListener("change", e => { const inp = e.target.closest("input[data-f]"); if (!inp || !SS) return; const it = exItems(SS.day)[SS.i]; const n = parseFloat(String(inp.value).replace(",", ".")); if (isFinite(n) && (inp.dataset.f === "kg" ? n >= 0 : n > 0)) inpFor(it)[inp.dataset.f] = n; syncQuickReps(); });
 $("sess").addEventListener("focusin", e => { if (e.target.matches("input[data-f]")) e.target.select(); });
 // deslizar entre pestañas
