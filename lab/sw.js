@@ -1,4 +1,4 @@
-const CACHE = 'cf-lab-shell-1';
+const CACHE = 'cf-lab-shell-2';
 const ROOT = self.registration.scope;
 const files = ['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(f=>new URL(f,ROOT).href);
 self.addEventListener('install', e=>e.waitUntil((async()=>{

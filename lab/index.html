@@ -537,6 +537,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #54efd4;outline-offse
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #tabs,#tabs button{touch-action:none;-webkit-tap-highlight-color:transparent}#tabs button:active{opacity:.72}main{will-change:auto}html{overscroll-behavior-y:none}body{touch-action:pan-y pinch-zoom}main{overflow-x:clip}#tabs button{touch-action:none} </style>
 
+<style>
+#labInstall[hidden]{display:none!important}
+@media(max-width:370px){#hdr:before{display:block;width:fit-content;margin-left:auto;padding:2px 4px}}
 #hdr:before{content:"LAB";font:bold 10px sans-serif;background:#54efd4;color:#191417;border-radius:5px;padding:4px}
 #tabs button,.quickreps button{touch-action:manipulation}
 .trail{margin:14px 0;padding:16px;background:linear-gradient(120deg,#29251f,#192029);border:1px solid #554534;border-radius:18px;color:#fff}
@@ -1561,7 +1564,7 @@ function focusPanel(){
  <h2 style="margin:6px 0">${total} series previstas</h2>
  <div style="display:flex;gap:6px;flex-wrap:wrap">${stats.map(({d,n,logged})=>`<button style="flex:1;min-width:70px;padding:10px 4px;color:inherit;background:#ffffff09;border:1px solid #ffffff24;border-radius:12px" data-act="openDay" data-dk="${d.dk}"><strong style="color:#54efd4;font-size:19px">${esc(letterOf(d.key))}</strong><br>${logged} / ${n} series</button>`).join("")}</div>
  <p class="small mut">Series anotadas de cada sesión principal. El WOD se registra aparte.</p>
- ${S.demoSeries?'<button class="chip" data-act="focusImport">Demo · Importar mi historial</button>':''}</section>`
+ </section>`
 }
 function buildDay(dk, k2) {                         // k2: segunda sesión del día (dobletes)
   const key = k2 ? (isGuardia(dk) && !isX(k2) ? parkType(k2) : k2) : dayKey(dk), pw = planWeekOf(dk), w = pw.w;
