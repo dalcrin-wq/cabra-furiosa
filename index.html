@@ -616,7 +616,7 @@ const PH_EL=[
 {id:2,name:"FASE 2 · CONSTRUCCIÓN",weeks:[13,26],color:"#ff6b35",
  goal:"Hipertrofia: poner carne en el armazón. Más volumen, más series, comer proteína como si fuera tu oficio.",
  fuerza:"4 series por básico, RIR 1-2. Accesorios al fallo técnico (cuando la forma se rompe, se acabó).",
- detalle:"Un rodaje se convierte en fartlek. Las cuestas pasan a 10 repeticiones. Si compras la airbike, entra en el WOD. Rotación de básicos: semanas impares, front squat (día A, solo si lo activas en Progreso › Datos) y press inclinado (día B); semanas pares, peso muerto pesado el día C (sin hip thrust cargado ese día). Semana 26: descarga y test. Descargas: semanas 19 y 26 (y cuando el cuerpo lo pida, con un toque en Semana).",
+ detalle:"Un rodaje se convierte en fartlek. Las cuestas pasan a 10 repeticiones. Si compras la airbike, entra en el WOD. Rotación de básicos: semanas impares, front squat (día A, solo si lo activas en Progreso › Datos); semanas pares, peso muerto pesado el día C (sin hip thrust cargado ese día). Semana 26: descarga y test. Descargas: semanas 19 y 26 (y cuando el cuerpo lo pida, con un toque en Semana).",
  progresion:[["Sem 13-17","4×8 básicos","Rodaje + fartlek"],["Sem 18-22","4×6-8, más peso","Fartlek 10×1'/2'"],["Sem 23-25","Pico de volumen","Cuestas ×10"],["Sem 26","Descarga + test","Suave"]]},
 {id:3,name:"FASE 3 · POTENCIA",weeks:[27,40],color:"#e11d48",
  goal:"Convertir el músculo nuevo en fuerza bruta y potencia. Pesos serios, pocas reps, descansos largos.",
@@ -1268,7 +1268,7 @@ function sessNow(key, wk) {
   let v = null;
   let ex = T.ex.map(r => {
     if (key === "A" && ph === 2 && !par && S.frontOK && /^Sentadilla/.test(r[0])) { v = "<b>Front squat</b>: más cuádriceps y core, mismo patrón. Empieza con ~10% menos que tu sentadilla trasera."; return ["Front squat (barra, rack)", "4×6-8 · RPE 8", 150]; }
-    if (key === "B" && (ph === 2 || ph === 4) && !par && /^Press banca$/.test(r[0])) { v = "<b>Press inclinado con mancuernas</b>: pecho alto y hombro, el volumen que más se nota con camiseta."; return ["Press inclinado con mancuernas (banco ~30°)", "4×6-8 · RPE 8", 150]; }
+    // día B: siempre banca (sin rotación a inclinado pesado); el inclinado con mancuernas va en la triserie
     if (key === "G" && ph === 2 && par && /^Hip thrust/.test(r[0])) { v = "<b>Peso muerto</b>: hoy es la bisagra pesada — por eso NO hay hip thrust cargado. Dos bisagras duras el mismo día es pedir una lesión, no un culo mejor."; return ["Peso muerto (barra)", "4×5-6 · RPE 8", 180]; }
     if (key === "G" && ph === 3 && /^Hip thrust/.test(r[0])) { v = "<b>Peso muerto protagonista</b> de la fase de potencia. El hip thrust descansa: con los sprints a tope, la cadena posterior ya tiene trabajo de sobra."; return ["Peso muerto (barra)", "5×3-5 · descansos 3'", 180]; }
     return r;
