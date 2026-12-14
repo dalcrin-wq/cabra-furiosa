@@ -1293,7 +1293,7 @@ function phaseTune(key, ex, mode, w) {
   const ph = phaseOf(w), sch = SCHEMES_EL[ph.id] || SCHEMES_EL[1], dl = isDeload(w);
   let out = ex.map(e => {
     if (!(e[2] >= 120)) {
-      if (ph.id === 3 && e[2] > 0 && e[2] < 120 && !/nórdico|rodillo|plancha/i.test(e[0]) && /^3×/.test(e[1])) return [e[0], e[1].replace(/^3×/, "2×"), e[2]];
+      if (ph.id === 3 && e[2] > 0 && e[2] < 120 && !/nórdico|plancha/i.test(e[0]) && /^3×/.test(e[1])) return [e[0], e[1].replace(/^3×/, "2×"), e[2]];
       return e;
     }
     let scheme = /hip thrust/i.test(e[0]) ? sch.ht : sch.sets;
@@ -1552,10 +1552,10 @@ function shapeB(ex, mode, dl) {
   const chest = inclHeavy ? ["Fondos en paralelas (tronco hacia delante: más pecho)", dl ? "2×8 · cómodos" : "3×8-12 · RIR 1-2", 75] : ["Press inclinado con mancuernas", dl ? "2×10 · cómodo" : "3×8-12 · RIR 1-2", 75];
   // triserie: empuje → tirón → laterales y descanso al final de la vuelta. El hombro delantero ya
   // trabaja de sobra con la banca y el inclinado, así que el militar se queda fuera: 3 vueltas en ~10'.
-  const blk = [["🅱️ PECHO, ESPALDA Y HOMBRO EN TRISERIE — " + (inclHeavy ? "fondos" : "inclinado con mancuernas") + " + remo con la barra que ya tienes montada + laterales. Uno descansa mientras el otro trabaja.", "—"],
+  const blk = [[(mode === "full" ? "🅱️ CIRCUITO DE PECHO, ESPALDA, HOMBRO Y CORE — " : "🅱️ PECHO, ESPALDA Y HOMBRO EN TRISERIE — ") + (inclHeavy ? "fondos" : "inclinado con mancuernas") + " + remo con la barra que ya tienes montada + laterales" + (mode === "full" ? " + piernas colgado de la barra" : "") + ". Uno descansa mientras el otro trabaja.", "—"],
     chest,
     ["Remo con barra (agarre prono)", dl ? "2×10 · cómodo" : "3×10-12 · RIR 1-2", 75]];
-  if (mode === "full") blk.push(["Elevaciones laterales (mancuernas, sin balanceo)", dl ? "2×12" : "3×12-15", 60]);
+  if (mode === "full") blk.push(["Elevaciones laterales (mancuernas, sin balanceo)", dl ? "2×12" : "3×12-15", 60], ["Elevaciones de piernas colgado (sin balanceo)", dl ? "2×8" : "3×8-12 · RIR 1-2", 45]);
   else if (mode === "reduced") blk.push(["Elevaciones laterales (mancuernas, sin balanceo)", "2×12-15", 60]);
   ex.splice(g[0], g[1] - g[0], ...blk);
   return ex;
@@ -1587,10 +1587,14 @@ function weekShape(key, ex, mode, dl) {
   const g = segOf(ex, ss);
   if (g) {
     const blk = ex.splice(g[0], g[1] - g[0]);
-    if (mode === "full" && (key === "G" || key === "GP")) { const di = blk.findIndex(e => e[2] && /dominada/i.test(e[0])); blk.splice(di >= 0 ? di + 1 : blk.length, 0, ["Flexiones (con pies elevados o lastre si pasas de 15)", dl ? "2×10 · cómodas" : "3×8-15 · RIR 1-2", 60]); }
+    if (mode === "full" && (key === "G" || key === "GP")) { const di = blk.findIndex(e => e[2] && /dominada/i.test(e[0])); blk.splice(di >= 0 ? di + 1 : blk.length, 0, ["Flexiones (con pies elevados o lastre si pasas de 15)", dl ? "2×10 · cómodas" : "3×8-15 · RIR 1-2", 60]); blk.push(["Hollow rocks (lumbar pegada al suelo)", dl ? "2×10" : "3×12-15", 45]); }
     const groups = pairUp(blk.filter(e => e[2]));
+    const nS = e => parseScheme(e[1]).sets || 0;
+    for (let k = groups.length - 1; k > 0; k--) { const g1 = groups[k]; if (g1.length !== 1 || (exInfo(g1[0][0], g1[0][1]) || {}).m !== "Core") continue;
+      const tgt = [...groups.slice(0, k)].reverse().find(x => x.length === 2 && x.every(e => nS(e) === nS(g1[0]))); if (tgt) { tgt.push(g1[0]); groups.splice(k, 1); } }
     groups.forEach((gr, k) => {
       const names = gr.map(e => e[0].split(" (")[0].toLowerCase()).join(" + ");
+      if (gr.length === 3) { ex.push([(k === 0 ? "🅲 CIERRE EN TRISERIE — " : "🔁 TRISERIE " + (k + 1) + " — ") + names + ". Descanso corto entre uno y otro, algo más al acabar la vuelta.", "—"]); ex.push(...gr); return; }
       if (k === 0) ex.push(["🅲 CIERRE EN SUPERSERIE — por parejas: " + names + ". Descanso corto entre uno y otro, algo más al acabar la vuelta: pulsaciones arriba y cerca del fallo.", "—"]);
       else ex.push([gr.length > 1 ? "🔁 SUPERSERIE " + (k + 1) + " — " + names : "🧱 SUELTO — " + names, "—"]);
       ex.push(...gr);
@@ -1610,7 +1614,7 @@ function buildDay(dk, k2) {                         // k2: segunda sesión del d
   let ex = pt.ex;
   if (isDeload(w) && ["A", "B", "G"].includes(key)) { const c = ex.findIndex(e => /^💥|^💗|WOD FINAL/.test(e[0])); if (c > 0) ex = ex.slice(0, c); }
   ex = weekShape(key, ex, mode, isDeload(w));
-  if (phaseOf(w).id === 3 && !isDeload(w) && ["A", "B", "G"].includes(key)) ex = ex.map(e => e[2] > 0 && e[2] < 120 && !/nórdico|rodillo|plancha|explosivo/i.test(e[0] + e[1]) && /^3×/.test(e[1]) ? [e[0], e[1].replace(/^3×/, "2×"), ...e.slice(2)] : e);
+  if (phaseOf(w).id === 3 && !isDeload(w) && ["A", "B", "G"].includes(key)) ex = ex.map(e => e[2] > 0 && e[2] < 120 && !/nórdico|explosivo/i.test(e[0] + e[1]) && /^3×/.test(e[1]) ? [e[0], e[1].replace(/^3×/, "2×"), ...e.slice(2)] : e);
   if (isDeload(w) && typeOf(key) === "f") ex = ex.map(e => e[2] && /^\d+×/.test(e[1]) ? [e[0], e[1].replace(/^(\d+)×/, (m, n) => Math.min(+n, 2) + "×"), ...e.slice(2)] : e);   // descarga: todo a 2 series, también accesorios
   // quitar los WOD estáticos: los sustituye el generador
   let wod = null, extra = null;
@@ -1713,12 +1717,13 @@ const exItems = day => day.items.filter(i => i.t === "e");
 /* ── Historial y marcas ── */
 const recOf = (id, dk) => (S.hist[id] || []).find(r => r.d === dk) || null;
 /* Última sesión DE TRABAJO: las de semanas de descarga (60%) no sirven de referencia para progresar. */
-const lastWork = (id, dk) => { const h = S.hist[id] || []; for (let i = h.length - 1; i >= 0; i--) if (h[i].d < dk && h[i].sets.length && !weekIsDeload(mondayOf(h[i].d))) return h[i]; return lastBefore(id, dk); };
-const lastBefore = (id, dk) => { const h = S.hist[id] || []; for (let i = h.length - 1; i >= 0; i--) if (h[i].d < dk && h[i].sets.length) return h[i]; return null; };
+// r.np: sesión marcada «no cuenta para progresar» (recorrido parcial, material limitado…). Suma volumen, no marca.
+const lastWork = (id, dk) => { const h = S.hist[id] || []; for (let i = h.length - 1; i >= 0; i--) if (h[i].d < dk && h[i].sets.length && !h[i].np && !weekIsDeload(mondayOf(h[i].d))) return h[i]; return lastBefore(id, dk); };
+const lastBefore = (id, dk) => { const h = S.hist[id] || []; for (let i = h.length - 1; i >= 0; i--) if (h[i].d < dk && h[i].sets.length && !h[i].np) return h[i]; return null; };
 const e1rm = (kg, reps, rirCls) => kg * (1 + Math.min(reps + RIR_EST[rirCls == null ? 1 : rirCls], 12) / 30);   // Epley ajustado por RIR (Helms / Zourdos)
 const techOk = (k, s) => (k === "w" ? s[3] : k === "bw" || k === "t" ? s[2] : 1) !== 0;   // serie con técnica o recorrido roto: no cuenta para marcas ni progresión
 function setScore(k, s) { if (!techOk(k, s)) return -Infinity; return k === "w" ? e1rm(s[0], s[1], s[2]) : k === "s" ? -s[0] : s[0]; }
-function recBest(r) { if (!r || !r.sets.length) return null; let b = null, bv = -Infinity; r.sets.forEach(s => { const v = setScore(r.k, s); if (v > bv) { bv = v; b = s; } }); return { set: b || r.sets[0], v: bv }; }
+function recBest(r) { if (!r || !r.sets.length) return null; if (r.np) return { set: r.sets[0], v: -Infinity }; let b = null, bv = -Infinity; r.sets.forEach(s => { const v = setScore(r.k, s); if (v > bv) { bv = v; b = s; } }); return { set: b || r.sets[0], v: bv }; }
 function bestBefore(id, dk) { let bv = -Infinity; (S.hist[id] || []).forEach(r => { if (r.d < dk) { const b = recBest(r); if (b && b.v > bv) bv = b.v; } }); return bv; }
 function bestEver(id) { let bv = -Infinity, br = null; (S.hist[id] || []).forEach(r => { const b = recBest(r); if (b && b.v > bv) { bv = b.v; br = r; } }); return br ? { v: bv, r: br } : null; }
 const fmtSet = (k, s) => (k === "w" ? fmtNum(s[0]) + "×" + s[1] : k === "t" ? fmtT(s[0]) : k === "s" ? fmtNum(s[0], 2) + " s" : s[0] + " reps") + (techOk(k, s) ? "" : " ⚠");
@@ -1793,7 +1798,7 @@ function recommend(it, dk) {
   else if (minR >= sc.hi) { out.kg = topKg; out.reps = sc.hi; out.why = "Llegaste arriba, pero al fallo. Una sesión más aquí: sube cuando el tope salga con 1-2 en la recámara."; }
   else if (atTop.length >= Math.max(1, sc.sets || 1) && atTop.every(s => s[2] === 2) && minR >= sc.lo + 1) { out.kg = roundTo(topKg + inc, inc); out.reps = sc.lo; out.why = "Todas las series lejos del fallo y dentro del rango: te sobraba. Sube."; }
   else {
-    const prev = (S.hist[it.id] || []).filter(r => r.d < last.d && r.sets.length && !weekIsDeload(mondayOf(r.d))).slice(-1)[0];
+    const prev = (S.hist[it.id] || []).filter(r => r.d < last.d && r.sets.length && !r.np && !weekIsDeload(mondayOf(r.d))).slice(-1)[0];
     const prevLow = prev && Math.max(...prev.sets.filter(s => s[0] === Math.max(...prev.sets.map(x => x[0]))).map(s => s[1])) < sc.lo;
     if (minR < sc.lo && (prevLow || (wantsMargin && failN))) { out.kg = roundTo(topKg - inc, inc); out.reps = sc.lo; out.why = prevLow ? "Dos sesiones por debajo del rango: un paso atrás para coger carrerilla. Esto es táctica, no derrota." : "Por debajo del rango y al fallo: el peso va por delante de ti. Un paso atrás y a construir."; }
     else if (wantsMargin && failN > atTop.length / 2) { out.kg = topKg; out.reps = minR; out.why = "El plan pide dejar " + (sc.rir >= 2.5 ? "2-3" : "1-2") + " en la recámara y fuiste al fallo: mismas reps hasta que salgan con margen. Progresar es acumular, no sufrir."; }
@@ -1979,7 +1984,7 @@ function coachLine() {
 function fatigueSignal() {
   const ids = ["pull_w", "pullup", "bench", "squat", "deadlift", "hipthrust"];
   const tired = ids.filter(id => {
-    const h = (S.hist[id] || []).filter(r => r.sets.length && r.d <= today() && daysBetween(r.d, today()) <= 42 && !weekIsDeload(mondayOf(r.d)) && (S.energy[r.d] || "g") === "g").slice(-3);
+    const h = (S.hist[id] || []).filter(r => r.sets.length && !r.np && r.d <= today() && daysBetween(r.d, today()) <= 42 && !weekIsDeload(mondayOf(r.d)) && (S.energy[r.d] || "g") === "g").slice(-3);
     if (h.length < 3) return false; const v = h.map(r => recBest(r).v);
     return v[1] < v[0] * 0.97 && v[2] < v[1] * 0.99;
   });
@@ -2082,8 +2087,8 @@ function energyModel() {
 }
 
 /* ── Logros ── */
-const maxE1 = re => { let m = 0; Object.keys(S.hist).forEach(id => { if (!re.test(id)) return; S.hist[id].forEach(r => { if (r.k === "w") r.sets.forEach(s => { if (techOk("w", s)) m = Math.max(m, e1rm(s[0], s[1], s[2])); }); }); }); return m; };
-const maxReps = re => { let m = 0; Object.keys(S.hist).forEach(id => { if (!re.test(id)) return; S.hist[id].forEach(r => { if (r.k === "bw") r.sets.forEach(s => { if (techOk("bw", s)) m = Math.max(m, s[0]); }); }); }); return m; };
+const maxE1 = re => { let m = 0; Object.keys(S.hist).forEach(id => { if (!re.test(id)) return; S.hist[id].forEach(r => { if (r.k === "w" && !r.np) r.sets.forEach(s => { if (techOk("w", s)) m = Math.max(m, e1rm(s[0], s[1], s[2])); }); }); }); return m; };
+const maxReps = re => { let m = 0; Object.keys(S.hist).forEach(id => { if (!re.test(id)) return; S.hist[id].forEach(r => { if (r.k === "bw" && !r.np) r.sets.forEach(s => { if (techOk("bw", s)) m = Math.max(m, s[0]); }); }); }); return m; };
 const setCount = re => { let c = 0; Object.keys(S.hist).forEach(id => { if (re.test(id)) S.hist[id].forEach(r => c += r.sets.length); }); return c; };
 const wDelta = () => { const t = weightTrend(); return t.length > 1 ? t[t.length - 1].t - t[0].t : 0; };
 const perfectWeek = () => [...Array(7).keys()].every(i => ["done", "rest"].includes(dayStatus(addDays(today(), -i))) && dayStatus(addDays(today(), -i)) !== "pre");
@@ -3118,8 +3123,8 @@ function liftSheet(id) {
     <div class="small mut" style="margin-bottom:8px">${k === "w" ? "1RM estimado por sesión (mejor serie, ajustado por RIR)" : k === "s" ? "Mejor tiempo por sesión" : "Mejor serie por sesión"}. Los puntos amarillos son récords.</div>
     ${lineChart(pts.map(p => ({ ...p, v: k === "s" ? -p.v : p.v })), { fmt: k === "s" ? (v => fmtNum(v, 2)) : k === "t" ? fmtT : (v => fmtNum(v, 0)) })}
     <div class="board" style="margin-top:12px"><div><div class="v num" style="font-size:28px">${b ? f(b.v) : "—"}</div><div class="l">Mejor${k === "w" ? " (kg)" : ""}</div></div><div><div class="v num" style="font-size:28px">${pts.length}</div><div class="l">Sesiones</div></div><div><div class="v num" style="font-size:28px">${S.rm[id] ? f(S.rm[id]) : "—"}</div><div class="l">Medido</div></div></div>
-    <div class="row-list">${h.slice().reverse().slice(0, 30).map(r => `<div class="lrow"><span style="flex:0 0 64px" class="small">${fmtDay(r.d)}</span><span style="flex:1;display:flex;flex-wrap:wrap;gap:4px">${r.sets.map((s, i) => `<button class="set" data-act="setEdit" data-id="${id}" data-dk="${r.d}" data-i="${i}" data-from="lift">${fmtSet(k, s)}</button>`).join("")}${r.pr ? " 🏆" : ""}</span></div>`).join("")}</div>
-    <p class="tiny mut" style="margin-top:6px">Toca una serie para corregirla o borrarla.</p>
+    <div class="row-list">${h.slice().reverse().slice(0, 30).map(r => `<div class="lrow"><span style="flex:0 0 64px" class="small">${fmtDay(r.d)}</span><span style="flex:1;display:flex;flex-wrap:wrap;gap:4px">${r.sets.map((s, i) => `<button class="set" data-act="setEdit" data-id="${id}" data-dk="${r.d}" data-i="${i}" data-from="lift">${fmtSet(k, s)}</button>`).join("")}${r.pr ? " 🏆" : ""}<button class="set" data-act="npTog" data-id="${id}" data-dk="${r.d}" style="${r.np ? "color:var(--bad)" : "opacity:.55"}">${r.np ? "🚫 No cuenta" : "✓ Cuenta"}</button></span></div>`).join("")}</div>
+    <p class="tiny mut" style="margin-top:6px">Toca una serie para corregirla o borrarla. «✓ Cuenta / 🚫 No cuenta» aparta un día entero de la progresión y de las marcas (recorrido parcial, material del parque…) sin borrar nada: sus series siguen sumando como volumen.</p>
     ${k === "w" ? `<button class="btn line" data-act="setRm" data-id="${id}" style="margin-top:12px">${S.rm[id] ? "Cambiar" : "Anotar"} 1RM medido</button>` : ""}`);
 }
 
@@ -3391,6 +3396,7 @@ const ACT = {
   sessList: () => { SS.list = !SS.list; renderSess(); },
   sInfo: () => sessInfoSheet(),
   sheetClose: () => closeSheet(),
+  npTog: d => { const r = recOf(d.id, d.dk); if (!r) return; if (r.np) delete r.np; else r.np = 1; recomputePR(d.id); save(); toast(r.np ? "Ese día ya no cuenta para progresar" : "Ese día vuelve a contar"); liftSheet(d.id); },
   sGo: d => { SS.i = +d.i; SS.list = false; renderSess(); },
   sNav: d => { const a = document.activeElement; if (a && a.matches && a.matches("input[data-f]")) { const n = parseFloat(String(a.value).replace(",", ".")); const it = exItems(SS.day)[SS.i]; if (it && isFinite(n) && n > 0) inpFor(it)[a.dataset.f] = n; a.blur(); }
     SS.i = Math.max(0, Math.min(exItems(SS.day).length, SS.i + +d.d)); renderSess(); $("sess").scrollTo({ top: 0, behavior: "smooth" }); },
