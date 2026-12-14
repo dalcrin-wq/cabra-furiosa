@@ -461,6 +461,59 @@ nav.tabs button{transition:color .2s}
 /* modo sesión: el botón grande respira cuando toca */
 .logbtn{animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 26px -4px rgba(255,127,58,.65)}}
+/* Pantalla fija de anotar series: todo a la vista, sin scroll (con sudor no se hace scroll) */
+#sess.fixed{overflow:hidden;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(8px + env(safe-area-inset-bottom,0px))}
+#sess.fixed.show{display:flex}
+.fx-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.fx-top .t{flex:1;min-width:0}
+.fx-top .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--disp);font-weight:800;font-size:clamp(19px,5.6vw,24px);line-height:1.05}
+.fx-top .t span{display:block;font-size:12.5px;color:var(--vis);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.fx-top .t span.ss{color:var(--mut)}
+#sess.fixed .dots{margin:clamp(6px,1.2vh,10px) 0 0;flex:0 0 auto}
+.fx{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.1vh,10px);margin-top:clamp(6px,1.2vh,10px)}
+.fx>*{flex:0 0 auto}
+.fx .grow{flex:1 1 0;min-height:0}
+#sess.fixed .qnav{position:static;margin:0;padding:0;background:none;box-shadow:none}
+#sess.fixed .qnav button{width:54px;height:clamp(40px,5.5vh,48px);font-size:26px}
+#sess.fixed .qnav .qm b{font-size:16px}
+#sess.fixed .target{margin:0;gap:8px}
+#sess.fixed .target>div{padding:6px 10px;min-width:0}
+#sess.fixed .target .k{font-size:11.5px}
+#sess.fixed .target .v{font-size:clamp(15px,4.6vw,20px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sess.fixed .steppers{margin:0;gap:8px}
+#sess.fixed .stp{padding:5px 6px 6px}
+#sess.fixed .stp .k{font-size:11.5px}
+#sess.fixed .stp .ctl,#sess.fixed .steppers.one .stp .ctl{display:grid;grid-template-columns:44px 1fr 44px;gap:4px;align-items:center}
+#sess.fixed .stp input,#sess.fixed .steppers.one .stp input{grid-column:2;order:0;font-size:clamp(26px,min(9vw,5.4vh),46px);padding:0}
+#sess.fixed .stp button{height:clamp(42px,7vh,66px);font-size:24px}
+#sess.fixed .quickreps{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:0}
+#sess.fixed .quickreps button{min-height:clamp(36px,6vh,56px);padding:0;border-radius:9px}
+#sess.fixed .rir{margin:0;gap:6px}
+#sess.fixed .rir button{padding:4px 2px;min-height:clamp(38px,6.5vh,60px);font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px}
+#sess.fixed .rir button b{display:inline;font-size:17px}
+.fx-tools{display:flex;gap:6px}
+.fx-tools button{flex:1;min-width:0;min-height:34px;padding:4px 6px;border-radius:9px;background:var(--p2);font-size:12.5px;font-weight:650;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-tools .tech{flex:1.6;color:var(--ok);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 45%,transparent)}
+.fx-tools .tech.off{color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 60%,transparent);background:color-mix(in srgb,var(--bad) 12%,var(--p2))}
+.fx-tools .info{flex:0 0 40px;font-size:17px;line-height:1}
+#sess.fixed .logbtn{margin:0;min-height:clamp(52px,9vh,80px)}
+#sess.fixed #restBox:empty{display:none}
+#sess.fixed .restbox{margin:0;padding:6px 10px;gap:8px}
+#sess.fixed .restbox svg{width:38px;height:38px}
+#sess.fixed .restbox .rt{font-size:clamp(24px,7vw,30px)}
+#sess.fixed .restbox .rl{font-size:12px;-webkit-line-clamp:1}
+#sess.fixed .restbox .rbtns{flex-direction:row}
+#sess.fixed .restbox .rbtns .chip{min-width:0;min-height:36px;padding:4px 10px}
+.fx-foot{display:flex;align-items:center;gap:8px;min-height:38px}
+.fx-foot .sets{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0!important}
+.fx-foot .sets::-webkit-scrollbar{display:none}
+.fx-foot .sets .chip{flex:0 0 auto;min-height:30px;padding:3px 4px 3px 9px;font-size:13px}
+.fx-foot .sets .empty{font-size:12.5px;color:var(--mut);align-self:center}
+.fx-foot .fin{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:9px;background:var(--p2);font-size:13px;font-weight:700;color:var(--txt)}
+.fx-foot .fin.go{background:var(--vis);color:#141414}
+#sess.fixed .sw{margin:0;flex:1 1 0;min-height:0;justify-content:center}
+#sess.fixed .swbtn{width:auto;height:min(100%,62vw);max-height:100%}
+#sess.fixed .swopt{margin-top:6px}
 #sess.show{animation:sessIn .3s cubic-bezier(.2,.9,.25,1.05) both}
 @keyframes sessIn{from{opacity:0;transform:translateY(30px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.st,.cmap.wave .cell,.vbar.grow .tr,.days .day.drop,.logbtn,.zap::after{animation:none!important}}
@@ -2685,9 +2738,11 @@ function renderSess0() {
   const dots = ex.map((it, j) => { const r = recOf(it.id, SS.dk), c = r ? r.sets.length : 0, need = parseScheme(it.scheme).sets; return `<i class="${c >= need ? "full" : c ? "half" : ""} ${j === SS.i ? "cur" : ""}"></i>`; }).join("") + (day.wod ? `<i class="${S.wodDone[SS.dk + day.key] ? "full" : ""} ${atWod ? "cur" : ""}"></i>` : "");
   const doneCount = ex.filter(it => recOf(it.id, SS.dk)).length;
   let body;
+  const fixed = !SS.list && !atWod && !!ex[SS.i];
+  $("sess").classList.toggle("fixed", fixed);
+  if (fixed) { $("sess").innerHTML = sessCardHTML(day, ex[SS.i], SS.i, dots, doneCount >= Math.max(1, Math.ceil(n * 0.6))); paintRest(); return; }
   if (SS.list) body = sessListHTML(day);
-  else if (atWod) body = sessWodHTML(day);
-  else body = sessCardHTML(day, ex[SS.i], SS.i);
+  else body = sessWodHTML(day);
   $("sess").innerHTML = `
     <div class="s-top">
       <button class="ibtn" data-act="sessClose" aria-label="Cerrar">✕</button>
@@ -2699,47 +2754,59 @@ function renderSess0() {
     <button class="btn ${doneCount >= Math.max(1, Math.ceil(n * 0.6)) || atWod ? "" : "line"}" data-act="finish" data-dk="${SS.dk}" style="margin-top:16px">Terminar sesión</button>`;
   paintRest();
 }
-function sessCardHTML(day, it, idx) {
+function sessCardHTML(day, it, idx, dots, enough) {
   const dk = SS.dk, r = recOf(it.id, dk), rc = recommend(it, dk), v = inpFor(it), sc = parseScheme(it.scheme);
   const done = r ? r.sets.length : 0, need = sc.sets;
   const blkItems = it.blk ? exItems(day).filter(x => x.blk === it.blk) : null;
-  const header = [...day.items.slice(0, day.items.indexOf(it))].reverse().find(x => x.t === "h");
   const stp = (field, label, step, fmt) => `<div class="stp"><div class="k">${label}</div><div class="ctl"><button data-act="stp" data-f="${field}" data-s="${-step}" aria-label="Menos">−</button><input data-f="${field}" inputmode="decimal" value="${fmt(v[field])}"><button data-act="stp" data-f="${field}" data-s="${step}" aria-label="Más">+</button></div></div>`;
   const inc = (CAT_BY[it.id] || {}).inc || 2;
   let steppers;
   if (it.k === "w") steppers = `<div class="steppers">${stp("kg", "Kilos", inc >= 2.5 ? 2.5 : inc >= 2 ? 2 : 1, x => fmtNum(x))}${stp("reps", "Repeticiones", 1, x => x)}</div>`;
   else if (it.k === "bw") steppers = `<div class="steppers one">${stp("reps", "Repeticiones", 1, x => x)}</div>`;
-  else if (it.k === "t") {               // ejercicio de tiempo: objetivo + cuenta atrás a pantalla completa
+  else if (it.k === "t") {
     if (PT.id !== it.id + "|" + dk) ptReset(it.id + "|" + dk);
     steppers = `<div class="steppers one">${stp("sec", ptSide(it) ? "Objetivo · segundos por lado" : "Objetivo · segundos", 5, x => Math.round(x))}</div>` + ptHTML(it, v);
   }
-  else {                                  // sprint: cronómetro grande; a mano solo si se pide
+  else {
     if (SW.id !== it.id + "|" + dk) swReset(it.id + "|" + dk);
-    steppers = swHTML() + (SW.manual ? `<div class="steppers one" style="margin-top:14px">${stp("sec", "Segundos (60 m, 40 m…)", 0.05, x => fmtNum(x, 2))}</div>` : "");
+    steppers = swHTML() + (SW.manual ? `<div class="steppers one">${stp("sec", "Segundos (60 m, 40 m…)", 0.05, x => fmtNum(x, 2))}</div>` : "");
   }
+  const big = it.k === "t" || it.k === "s";           // el cronómetro redondo ocupa el hueco libre
+  const quick = it.k === "w" || it.k === "bw" ? `<div class="quickreps" aria-label="Repeticiones rápidas">${Array.from({ length: 8 }, (_, i) => i + 5).map(n => `<button data-act="quickReps" data-n="${n}" class="${v.reps === n ? "on" : ""}" aria-pressed="${v.reps === n}">${n}</button>`).join("")}</div>` : "";
   const rir = it.k === "s" ? "" : `<div class="rir">${[0, 1, 2].map(c => `<button class="${v.rir === c ? "on" : ""}" data-act="rir" data-c="${c}"><b>${RIR_ICO[c]}</b>${RIR_LBL[c]}</button>`).join("")}</div>`;
-  const chips = r ? `<div class="sets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">${r.sets.map((s, i) => `<span class="chip x ${r.pr && recBest(r).set === s ? "on" : ""}"><button class="lbl" data-act="setEdit" data-id="${it.id}" data-dk="${SS.dk}" data-i="${i}" aria-label="Editar serie">${i + 1}. ${fmtSet(it.k, s)}${it.k !== "s" ? " " + RIR_ICO[(it.k === "w" ? s[2] : s[1]) ?? 1] : ""}</button><button class="del" data-act="sDel" data-i="${i}" aria-label="Borrar serie">✕</button></span>`).join("")}</div>` : "";
-  const lastTxt = rc.last ? rc.last.sets.map(s => fmtSet(it.k, s)).join(" · ") : "—";
+  const tools = `<div class="fx-tools">${it.k === "w" || it.k === "bw" ? `<button class="tech ${v.tech === 0 ? "off" : ""}" data-act="techTog">${v.tech === 0 ? "✗ Técnica rota" : "✓ Técnica completa"}</button>` : ""}<button data-act="exSwap" data-dk="${dk}" data-name="${esc(it.orig || it.name)}">⇄ Cambiar</button>${it.rest ? `<button data-act="restGo" data-s="${restFor(it)}">⏱ ${fmtT(restFor(it))}</button>` : ""}<button class="info" data-act="sInfo" aria-label="Más información">ⓘ</button></div>`;
+  const chips = `<div class="sets">${r && r.sets.length ? r.sets.map((s, i) => `<span class="chip x ${r.pr && recBest(r).set === s ? "on" : ""}"><button class="lbl" data-act="setEdit" data-id="${it.id}" data-dk="${SS.dk}" data-i="${i}" aria-label="Editar serie">${i + 1}. ${fmtSet(it.k, s)}${it.k !== "s" ? " " + RIR_ICO[(it.k === "w" ? s[2] : s[1]) ?? 1] : ""}</button><button class="del" data-act="sDel" data-i="${i}" aria-label="Borrar serie">✕</button></span>`).join("") : `<span class="empty">Sin series todavía</span>`}</div>`;
+  const lastTxt = !rc.last ? "—" : it.k === "w" && rc.last.sets.every(s => s[0] === rc.last.sets[0][0] && techOk("w", s)) ? fmtNum(rc.last.sets[0][0]) + "×" + rc.last.sets.map(s => s[1]).join("·") : rc.last.sets.map(s => fmtSet(it.k, s)).join(" · ");
+  const sub = blkItems ? `Superserie ${blkItems.indexOf(it) + 1}/${blkItems.length} · ${it.pos === "mid" ? fmtT(it.midRest) + " y al siguiente" : fmtT(it.blkRest) + " y otra vuelta"}` : "";
   return `
-    ${header ? `<div class="small mut" style="margin:0 2px 8px">${esc(header.text)}</div>` : ""}
-    <section class="s-card">
-      ${blkItems ? `<span class="ssb">Superserie ${blkItems.indexOf(it) + 1}/${blkItems.length}${it.pos === "mid" ? " · " + fmtT(it.midRest) + " y al siguiente" : " · " + fmtT(it.blkRest) + " y otra vuelta"}</span>` : ""}
-      <h1>${esc(it.name)}</h1>
-      <div class="sc">${esc(it.scheme)}</div>
+    <div class="fx-top">
+      <button class="ibtn" data-act="sessClose" aria-label="Cerrar">✕</button>
+      <div class="t"><b>${esc(it.name)}</b><span>${esc(it.scheme)}${sub ? ` <span class="ss" style="display:inline">· ${sub}</span>` : ""}</span></div>
+      <button class="ibtn" data-act="sessList" aria-label="Ver todos">☰</button>
+    </div>
+    <div class="dots">${dots}</div>
+    <section class="fx s-card" style="background:none;padding:0;border-radius:0">
       ${qnavHTML(day, idx)}
       <div class="target">
         <div><div class="k">Anterior${rc.last ? " · " + fmtDay(rc.last.d) : ""}</div><div class="v">${esc(lastTxt)}</div></div>
         <div><div class="k">Hoy toca</div><div class="v tg">${esc(rc.txt || "—")}</div></div>
       </div>
-      ${rc.why ? `<div class="why">${esc(rc.why)}${rc.pct ? " ≈" + rc.pct + "% de tu 1RM." : ""}</div>` : ""}
-      ${steppers}${it.k === "w" || it.k === "bw" ? `<div class="quickreps" aria-label="Repeticiones rápidas">${Array.from({ length: 8 }, (_, i) => i + 5).map(n => `<button data-act="quickReps" data-n="${n}" class="${v.reps === n ? "on" : ""}" aria-pressed="${v.reps === n}">${n}</button>`).join("")}</div>` : ""}${rir}
-      ${it.k === "w" || it.k === "bw" ? `<button class="techtog ${v.tech === 0 ? "off" : ""}" data-act="techTog">${v.tech === 0 ? "✗ Técnica o recorrido roto: no cuenta para progresar" : "✓ Técnica y recorrido completo"}</button>` : ""}
-      ${it.id === "squat" || it.id === "goblet" ? `<div class="tiny mut" style="margin-top:6px">Fondo: pliegue de la cadera por debajo de la rodilla, talones clavados. Si hoy no llegas, marca técnica rota: la app baja un 5% y no te persigue con kilos que no son tuyos.</div>` : ""}
+      ${big ? "" : steppers + quick}${rir}${big ? steppers : `<div class="grow"></div>`}
+      ${tools}
       ${(it.k !== "s" || SW.manual) && (it.k !== "t" || PT.manual) ? `<button class="btn logbtn" data-act="logSet">Serie ${done + 1}${need && !sc.max ? " de " + need : ""} hecha</button>` : ""}
       <div id="restBox"></div>
-      ${chips}
-    </section>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="chip" data-act="exSwap" data-dk="${dk}" data-name="${esc(it.orig || it.name)}">⇄ Cambiar ejercicio</button>${it.rest ? `<button class="chip" data-act="restGo" data-s="${restFor(it)}">⏱ Descanso ${fmtT(restFor(it))}</button>` : ""}</div>`;
+      <div class="fx-foot">${chips}<button class="fin ${enough ? "go" : ""}" data-act="finish" data-dk="${SS.dk}">Terminar</button></div>
+    </section>`;
+}
+/* Lo que se lee con calma (por qué toca ese peso, técnica, el bloque) vive tras el botón ⓘ */
+function sessInfoSheet() {
+  const it = exItems(SS.day)[SS.i]; if (!it) return;
+  const rc = recommend(it, SS.dk), header = [...SS.day.items.slice(0, SS.day.items.indexOf(it))].reverse().find(x => x.t === "h");
+  openSheet(`<h2>${esc(it.name)}</h2><div class="small" style="color:var(--vis);font-weight:600;margin-top:2px">${esc(it.scheme)}</div>
+    ${rc.why ? `<p class="small" style="margin-top:12px"><b>Hoy toca ${esc(rc.txt || "")}.</b> ${esc(rc.why)}${rc.pct ? " ≈" + rc.pct + "% de tu 1RM." : ""}</p>` : ""}
+    ${it.id === "squat" || it.id === "goblet" ? `<p class="small mut" style="margin-top:10px">Fondo: pliegue de la cadera por debajo de la rodilla, talones clavados. Si hoy no llegas, marca técnica rota: la app baja un 5% y no te persigue con kilos que no son tuyos.</p>` : ""}
+    ${header ? `<p class="small mut" style="margin-top:10px"><b>${esc(header.text)}</b>${header.sub ? " — " + esc(header.sub) : ""}</p>` : ""}
+    <button class="btn line" data-act="sheetClose" style="margin-top:14px">Entendido</button>`);
 }
 /* ── Cronómetro de sprint: toca al salir, toca al llegar. Se registra en pointerdown (sin el retardo del click). ── */
 var SW = { id: "", run: false, t0: 0, raf: 0, last: null, cd: 0, cdT: null, manual: false };
@@ -3322,6 +3389,8 @@ const ACT = {
   sessOpen: d => sessOpen(d.dk, null, d.k || null),
   sessClose: () => sessClose(),
   sessList: () => { SS.list = !SS.list; renderSess(); },
+  sInfo: () => sessInfoSheet(),
+  sheetClose: () => closeSheet(),
   sGo: d => { SS.i = +d.i; SS.list = false; renderSess(); },
   sNav: d => { const a = document.activeElement; if (a && a.matches && a.matches("input[data-f]")) { const n = parseFloat(String(a.value).replace(",", ".")); const it = exItems(SS.day)[SS.i]; if (it && isFinite(n) && n > 0) inpFor(it)[a.dataset.f] = n; a.blur(); }
     SS.i = Math.max(0, Math.min(exItems(SS.day).length, SS.i + +d.d)); renderSess(); $("sess").scrollTo({ top: 0, behavior: "smooth" }); },
