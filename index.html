@@ -580,6 +580,25 @@ nav.tabs button{transition:color .2s}
 .quickreps button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--p2);color:inherit;font:inherit;font-weight:750;touch-action:manipulation}
 .quickreps button.on{background:var(--mid);color:#17120e;border-color:var(--mid)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#tabInd{width:20%}
+.hab-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+.hab-nav>div{text-align:center}.hab-nav b{display:block;font-size:17px}.hab-nav span{color:var(--mut);font-size:13px}
+.hab-nav .ibtn{width:44px;height:44px;border-radius:50%;font-size:22px}.hab-nav .ibtn:disabled{opacity:.3}
+.hab-list{display:grid;gap:8px}
+.hb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;min-height:60px;border-radius:var(--r2);background:var(--p2);transition:background .15s}
+.hb>span:last-child{display:flex;flex-direction:column;gap:1px}
+.hb .bx{flex:none;width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--dim);display:grid;place-items:center}
+.hb.on{background:var(--p3)}.hb.on .bx{background:var(--vis);box-shadow:none}
+.hb.on .bx::after{content:"";width:7px;height:14px;border:solid #1a1206;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.hab-sc{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}.hab-sc b{font-size:18px}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hgrid .hd{font-size:11px;color:var(--dim);text-align:center;font-weight:700}
+.hc{aspect-ratio:1;border-radius:6px;background:var(--p2);position:relative}
+.hc.p{background:color-mix(in srgb,var(--vis) 35%,var(--p2))}.hc.ok{background:var(--vis)}.hc.f{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.hc.sel{box-shadow:0 0 0 2px var(--txt)}
+.hc.cap::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 2px var(--p1)}
+.hleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.hleg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -595,6 +614,7 @@ nav.tabs button{transition:color .2s}
   <button data-view="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</button>
   <button data-view="progreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progreso</button>
   <button data-view="cocina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M16 21V3c2 1 3 4 3 7h-3"/></svg>Cocina</button>
+  <button data-view="habitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg>Hábitos</button>
 </nav>
 
 <div class="ov" id="sheetOv"><div class="scrim" data-act="closeSheet"></div><div class="sheet" id="sheet"></div></div>
@@ -2143,7 +2163,7 @@ function checkBadges() {
    ══════════════════════════════════════════════════════════════ */
 const $ = id => document.getElementById(id);
 const M = $("main");
-const VIEWS = ["hoy", "semana", "progreso", "cocina"];
+const VIEWS = ["hoy", "semana", "progreso", "cocina", "habitos"];
 let view = "hoy", prevView = null, weekOff = 0, selDay = null, progTab = "fuerza", firstPaint = true;
 const RIR_ICO = ["🔥", "💪", "🙂"];
 const EN_COL = { g: "var(--ok)", y: "var(--mid)", r: "var(--low)" };
@@ -2159,7 +2179,7 @@ function render(opts = {}) {
   $("hdr").innerHTML = `<strong>${WDAY[d.getDay()].replace(/^./, c => c.toUpperCase())} ${d.getDate()} ${MON[d.getMonth()]}</strong><span class="wake" id="wakeDot"></span>${S.startDate ? (pw.pre ? "El plan aún no ha empezado" : "Semana " + pw.w + (pw.cycle > 1 ? " · año " + pw.cycle : "")) : "Sin empezar"}`;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   const changed = view !== prevView, sy = window.scrollY;
-  if (view === "hoy") vHoy(); else if (view === "semana") vSemana(); else if (view === "progreso") vProgreso(); else vCocina();
+  if (view === "hoy") vHoy(); else if (view === "semana") vSemana(); else if (view === "progreso") vProgreso(); else if (view === "habitos") vHabitos(); else vCocina();
   if (changed && prevView) { M.style.setProperty("--dx", VIEWS.indexOf(view) >= VIEWS.indexOf(prevView) ? "18px" : "-18px"); M.classList.remove("enter"); void M.offsetWidth; M.classList.add("enter"); }
   if (ANIM.rm) { M.classList.toggle("load", firstPaint && view === "hoy"); if (firstPaint) { const tp = M.querySelector(".hero .tape"); if (tp) tp.classList.add("shine"); } }
   animView(); tabInd();
@@ -2572,6 +2592,7 @@ function checksHTML() {
   const tiredSig = fatigueSignal() || (rpe7.length >= 2 && rpe7.reduce((a, b) => a + b, 0) / rpe7.length >= 8);
   if (S.startDate && !isDeload(wNow) && tiredSig) h += `<button class="panel" data-act="dlTog" data-w="${wNow}" style="display:block;width:100%;text-align:left;border-left:4px solid var(--mid)"><div style="font-weight:700">😮‍💨 Señales de fatiga</div><div class="small mut">Las marcas bajan o las sesiones se sienten muy duras. Toca para convertir esta semana en descarga: 2 series, cargas al 60% y sin WOD.</div></button>`;
   if (!hasW) h += `<div class="panel"><div class="chk"><div style="flex:1"><div style="font-weight:700">Pésate</div><div class="tiny mut">En ayunas, tras el baño. Un número al día y la tendencia hace el resto.</div></div><input id="qW" class="inp" inputmode="decimal" placeholder="kg" style="max-width:84px"><button class="btn sm" data-act="quickW">OK</button></div></div>`;
+  h += habHoyHTML();
   return h;
 }
 
@@ -3429,6 +3450,88 @@ const ACT = {
   tmBack: () => { TM.run = false; clearInterval(TM.int); tmOpenMenu(TM.dk); },
   tmClose: () => { TM.run = false; clearInterval(TM.int); TM.cfg = null; $("tm").classList.remove("show"); $("tmini").classList.remove("show"); }
 };
+/* ═══ HÁBITOS · «Sin sufrir»: seis hábitos, racha y capricho semanal ═══ */
+const HAB = [
+  ["Proteína en cada comida", "Huevos, carne, pescado, legumbres, yogur"],
+  ["Verdura o fruta en 2 comidas", "Llena medio plato de cosas que crujen"],
+  ["Sin dulces fuera del capricho", "El capricho semanal no cuenta como fallo"],
+  ["30 minutos andando", "Paseo, recados, escaleras: piernas en marcha"],
+  ["Agua a mano todo el día", "Mucha hambre es sed disfrazada"],
+  ["Dormir 7 horas o más", "Quien duerme no pica"]
+];
+const HAB_MIN = 4;
+let habSel = null;
+function habS() {
+  if (!S.hab || typeof S.hab !== "object") {
+    S.hab = {};
+    try { const o = JSON.parse(localStorage.getItem("sinsufrir.v1") || "{}");
+      if (o && typeof o === "object") Object.keys(o).forEach(k => { if (/^\d{4}-\d\d-\d\d$/.test(k) && o[k]) S.hab[k] = { h: HAB.map((_, i) => !!(o[k].h && o[k].h[i])), c: !!o[k].c }; }); } catch (e) { }
+    save();
+  }
+  return S.hab;
+}
+const habDay = k => { const d = habS()[k]; return { h: HAB.map((_, i) => !!(d && d.h && d.h[i])), c: !!(d && d.c) }; };
+const habN = k => habDay(k).h.filter(Boolean).length;
+const habOk = k => habN(k) >= HAB_MIN;
+function habStreak() { let k = today(); if (!habOk(k)) k = addDays(k, -1); let n = 0; while (habOk(k) && n < 3650) { n++; k = addDays(k, -1); } return n; }
+function habBest() { let b = 0, run = 0, prev = null; Object.keys(habS()).filter(habOk).sort().forEach(k => { run = prev && addDays(prev, 1) === k ? run + 1 : 1; b = Math.max(b, run); prev = k; }); return b; }
+function habCapDay(k) { const m = mondayOf(k); for (let i = 0; i < 7; i++) { const x = addDays(m, i); if (habDay(x).c) return x; } return null; }
+function habMsg(n) {
+  if (n === 0) return "La cabra sigue en el sofá. Empieza por el hábito más fácil, que nadie mira.";
+  if (n < 3) return "Calentando motores. Uno más y ya es tendencia.";
+  if (n < HAB_MIN) return "A un hábito del día bueno. Tu yo del futuro ya está aplaudiendo.";
+  if (n < HAB.length) return "Día cumplido. Ni sudor, ni drama, ni lechuga triste.";
+  return "Pleno. Hoy los michelines presentan su dimisión.";
+}
+function habSet(k, d) { habS()[k] = d; save(); render({ keepScroll: true }); }
+function habHoyHTML() {
+  const t = today(), n = habN(t), s = habStreak(), ok = n >= HAB_MIN;
+  return `<button class="panel" data-act="openHab" style="display:block;width:100%;text-align:left;border-left:4px solid ${ok ? "var(--ok)" : "var(--vis)"}"><div style="font-weight:700">${ok ? "✅ Hábitos de hoy: día cumplido" : "🐐 Hábitos de hoy: " + n + " de 6"}</div><div class="small mut">${s ? "Racha: " + s + (s === 1 ? " día. " : " días. ") : ""}${ok ? (n < HAB.length ? "Si te animas, ve a por el pleno." : "Pleno. Nada más que hacer.") : "Con 4 el día cuenta. Toca para marcarlos."}</div></button>`;
+}
+function vHabitos() {
+  const t = today();
+  if (prevView !== "habitos" || !habSel || habSel > t) habSel = t;
+  const k = habSel, d = habDay(k), n = habN(k), s = habStreak(), b = habBest(), isT = k === t;
+  const dn = WDAY[kdate(k).getDay()], cap = habCapDay(k);
+  let capH;
+  if (cap && cap === k) capH = `<h2>Capricho de este día</h2><p class="small mut">Disfrútalo sin culpa: estaba en el plan. El siguiente, a partir del lunes.</p><button class="btn line sm" data-act="habCap" style="margin-top:10px">Deshacer</button>`;
+  else if (cap) capH = `<h2>Capricho gastado</h2><p class="small mut">Ya lo usaste el ${WDAY[kdate(cap).getDay()]}. El lunes se recarga. Mientras, fruta y paciencia de monje.</p>`;
+  else capH = `<h2>Capricho de la semana</h2><p class="small mut">Uno a la semana, planificado y sin culpa. No rompe la racha.</p><button class="btn ember sm" data-act="habCap" style="margin-top:10px">${isT ? "Me lo tomo hoy" : "Me lo tomé este día"}</button>`;
+  const s0 = addDays(mondayOf(t), -21);
+  let g = ["L", "M", "X", "J", "V", "S", "D"].map(x => `<div class="hd">${x}</div>`).join("");
+  for (let i = 0; i < 28; i++) {
+    const x = addDays(s0, i), f = x > t, sc = f ? 0 : habN(x);
+    g += `<button class="hc ${f ? "f" : sc >= HAB_MIN ? "ok" : sc ? "p" : ""}${!f && habDay(x).c ? " cap" : ""}${x === k ? " sel" : ""}" ${f ? "disabled" : `data-act="habGo" data-k="${x}"`} aria-label="${fmtDay(x)}: ${sc} de 6"></button>`;
+  }
+  const tr = weightTrend(), lw = tr[tr.length - 1], rate = weeklyRate(tr), wc = [...S.body].reverse().find(x => x.c);
+  const wk = lw && daysBetween(lw.d, t) <= 6;
+  const wH = lw ? `<div class="board" style="margin:8px 0">
+      <div><div class="v num">${fmtNum(lw.t)}</div><div class="l">Tendencia kg</div></div>
+      <div><div class="v num" style="font-size:22px">${rate == null ? "—" : (rate > 0 ? "+" : "") + fmtNum(rate, 2)}</div><div class="l">kg por semana</div></div>
+      <div><div class="v num" style="font-size:22px">${wc ? fmtNum(wc.c) : "—"}</div><div class="l">Cintura cm</div></div></div>
+    <p class="small mut">${wk ? "Peso de esta semana apuntado (" + fmtDay(lw.d) + ")." : "Toca pesarse: con una vez por semana basta, en ayunas y tras el baño."} Mira la tendencia, no el número del día: una semana que sube es ruido.</p>`
+    : `<p class="small mut">Aún no hay pesos. Con uno por semana, en ayunas y tras el baño, en un mes verás si los hábitos están funcionando.</p>`;
+  M.innerHTML = `<section class="hero"><div style="display:flex;align-items:center;gap:14px"><div class="jersey">${s}</div><div><h1>${s === 0 ? "Hoy empieza la racha" : s === 1 ? "día seguido cumpliendo" : "días seguidos cumpliendo"}</h1><div class="small mut">${b > s ? "Tu mejor racha: " + b + " días" : s > 0 ? "Es tu mejor racha hasta ahora" : "Con 4 de 6 hábitos el día cuenta"}</div></div></div></section>
+  <div class="panel">
+    <div class="hab-nav"><button class="ibtn" data-act="habDay" data-n="-1" aria-label="Día anterior">‹</button><div><b>${isT ? "Hoy" : k === addDays(t, -1) ? "Ayer" : dn.replace(/^./, c => c.toUpperCase())}</b><span>${dn} ${fmtDay(k)}</span></div><button class="ibtn" data-act="habDay" data-n="1" ${isT ? "disabled" : ""} aria-label="Día siguiente">›</button></div>
+    <div class="note" style="margin:0 0 12px">${habMsg(n)}</div>
+    <div class="hab-list">${HAB.map((h, i) => `<button class="hb${d.h[i] ? " on" : ""}" data-act="habTog" data-i="${i}" aria-pressed="${d.h[i]}"><span class="bx"></span><span><b>${h[0]}</b><span class="tiny mut">${h[1]}</span></span></button>`).join("")}</div>
+    <div class="hab-sc"><span class="small mut">El día cuenta con 4 de 6</span><b class="num">${n} / 6</b></div>
+  </div>
+  <div class="panel">${capH}</div>
+  <div class="panel"><h2>Cuatro semanas</h2><div class="hgrid">${g}</div>
+    <div class="hleg tiny mut"><span><i style="background:var(--vis)"></i>Día cumplido</span><span><i style="background:color-mix(in srgb,var(--vis) 35%,var(--p2))"></i>A medias</span><span><i style="background:var(--ember);border-radius:50%"></i>Capricho</span></div></div>
+  <div class="panel"><h2>Peso y cintura</h2>${wH}<button class="btn ghost sm" data-act="habCuerpo" style="margin-top:10px">Apuntar peso o cintura</button></div>`;
+}
+Object.assign(ACT, {
+  habTog: d => { const k = habSel || today(), x = habDay(k); x.h[+d.i] = !x.h[+d.i]; habSet(k, x); },
+  habCap: () => { const k = habSel || today(), x = habDay(k); x.c = !x.c; habSet(k, x); },
+  habDay: d => { const t = today(); let k = addDays(habSel || t, +d.n); if (k > t) k = t; habSel = k; render({ keepScroll: true }); },
+  habGo: d => { habSel = d.k; render({ keepScroll: true }); },
+  openHab: () => { view = "habitos"; render(); },
+  habCuerpo: () => { progTab = "cuerpo"; view = "progreso"; render(); }
+});
+
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const f = ACT[el.dataset.act]; if (!f) return;
